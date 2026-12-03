@@ -102,6 +102,9 @@ tr.rowed td{background:rgba(32,199,232,.16)}
 .scrow td{background:rgba(255,113,110,.10)}
 .vs{max-height:68vh;overflow:auto}
 .vs th{position:sticky;top:0;z-index:3;background:#0f2038;box-shadow:0 1px 0 var(--bd)}
+.hp{max-height:72vh}.hp th{background:#163a6b;color:#fff;box-shadow:0 2px 0 var(--ac)}
+.hp td{white-space:nowrap}.obb{padding:4px 7px;margin-left:3px;font-size:12px;opacity:.4;background:transparent}.obb.on{opacity:1;background:#ffd400;border-color:#ffd400;box-shadow:0 0 0 2px rgba(255,212,0,.35),0 3px 10px rgba(255,212,0,.25)}.obb.on:hover{background:#ffe14d}
+.nt-p{border:1px solid rgba(65,113,171,.45);border-left:4px solid var(--ac2);border-radius:12px;padding:10px;margin-top:10px;background:rgba(32,199,232,.06)}
 .fb{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}.fb>div{flex:1 1 180px}.fb select{width:100%}
 .av{display:inline-block;object-fit:cover;border-radius:50%;vertical-align:middle;margin-right:8px;border:1px solid var(--ac);flex:none}.av0{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1976f3,#20c7e8);color:#fff;font-family:var(--fh);font-weight:700}
 .fbtn{cursor:pointer;display:inline-block;font:500 14px var(--fh);letter-spacing:.05em;text-transform:uppercase;background:linear-gradient(135deg,rgba(35,136,255,.17),rgba(32,199,232,.09));border:1px solid #28558a;border-radius:12px;padding:9px 12px;color:var(--tx);margin:0}
@@ -490,13 +493,13 @@ grupos(){
  return editor+resumen;
 },
 profes(){const pf=roster(),[Y,M]=mes.split('-').map(Number),n=new Date(Y,M,0).getDate(),DN=['DOM','LUN','MAR','MIÉ','JUE','VIE','SÁB'];let rows='';
- for(let d=1;d<=n;d++){const dt=new Date(Y,M-1,d);if(!dt.getDay())continue;const f=mes+'-'+String(d).padStart(2,'0'),o=C.horas[f]||{},h=o.h||{};
+ for(let d=1;d<=n;d++){const dt=new Date(Y,M-1,d);if(!dt.getDay())continue;const f=mes+'-'+String(d).padStart(2,'0'),o=C.horas[f]||{},h=o.h||{},op=o.op||{};
  const sc=scDe(f),obsI=`<td><input style="width:170px" value="${esc(o.obs||'')}" onchange="setObs('${f}',this.value)"></td>`;
-  rows+=sc?`<tr class="scrow"><td>${DN[dt.getDay()]}</td><td>${d}/${M}</td><td colspan="${pf.length}" class="mu">⛔ Sin clase · ${esc(sc)} — no suma horas</td>${obsI}<td><button onclick="quitarSC('${f}')">Quitar</button></td></tr>`:`<tr><td>${DN[dt.getDay()]}</td><td>${d}/${M}</td>${pf.map(p=>`<td><input style="width:58px${h[p.id]==='AUS'?';color:var(--bad);font-weight:700':''}" inputmode="text" autocapitalize="characters" value="${h[p.id]!=null?String(h[p.id]).replace('.',','):''}" onchange="setH('${f}','${p.id}',this.value)"></td>`).join('')}${obsI}<td><button title="Marcar día sin clase (zonda, feriado)" onclick="pedirSC('${f}')">⛔</button></td></tr>`}
+  rows+=sc?`<tr class="scrow"><td>${DN[dt.getDay()]}</td><td>${d}/${M}</td><td colspan="${pf.length}" class="mu">⛔ Sin clase · ${esc(sc)} — no suma horas</td>${obsI}<td><button onclick="quitarSC('${f}')">Quitar</button></td></tr>`:`<tr><td>${DN[dt.getDay()]}</td><td>${d}/${M}</td>${pf.map(p=>`<td><input style="width:58px${h[p.id]==='AUS'?';color:var(--bad);font-weight:700':''}" inputmode="text" autocapitalize="characters" value="${h[p.id]!=null?String(h[p.id]).replace('.',','):''}" onchange="setH('${f}','${p.id}',this.value)"><button type="button" class="obb${op[p.id]?' on':''}" title="${op[p.id]?'Ver observación':'Agregar observación de '+esc(p.nombre)}" onclick="obsDia('${f}','${p.id}')">✏️</button></td>`).join('')}${obsI}<td><button title="Marcar día sin clase (zonda, feriado)" onclick="pedirSC('${f}')">⛔</button></td></tr>`}
  const ex=L('extras').filter(e=>e.mes==mes);
  return mesI()+(dueno()?seedC()+card(`<b>Nuevo profesor</b><div class="g" style="margin-top:8px"><div><label>Nombre</label><input id="pn"></div><div><label>Valor por hora</label><input id="pv" type="number" inputmode="numeric"></div></div><div class="r"><button class="p" onclick="addProfe()">Agregar profesor</button></div>`):'')
- +(dueno()?card(`<div class="top" style="flex-wrap:wrap;gap:8px"><b>Informe para el profesor · ${esc(mesTxt(mes))}</b><div class="r" style="margin:0;align-items:center"><select id="rpSel" onchange="rpSel=this.value"><option value="all" ${rpSel=='all'?'selected':''}>Todos (resumen)</option>${pf.map(p=>`<option value="${p.id}" ${rpSel==p.id?'selected':''}>${esc(p.nombre)}</option>`).join('')}</select><div class="dd"><button class="p" onclick="ddT(this)">⬇ Descargar ▾</button><div class="ddm"><button onclick="repProfe('pdf')">📄 PDF</button><button onclick="repProfe('xlsx')">📊 Excel</button><button onclick="repProfe('print')">🖨 Imprimir</button></div></div></div></div><div class="mu">Lista de fechas con horas asistidas (y AUS), actividades extra y total a pagar del mes elegido.</div>`):'')
- +card(`<b>Horas por día</b><div class="mu">Ej: 2 o 1,5. Vacío = no asistió. Escribí <b>AUS</b> si el profesor estuvo ausente: queda registrado pero no suma horas ni se paga. Los días marcados como sin clase (⛔ zonda, feriado) no suman horas en la liquidación.</div><div class="w"><table><tr><th>Día</th><th>Fecha</th>${pf.map(p=>`<th>${esc(p.nombre)}</th>`).join('')}<th>Observaciones</th><th>Sin clase</th></tr>${rows}</table></div>`)
+ +(dueno()?card(`<div class="top" style="flex-wrap:wrap;gap:8px"><b>Informe para el profesor · ${esc(mesTxt(mes))}</b><div class="r" style="margin:0;align-items:center"><select id="rpSel" onchange="rpSel=this.value;render()"><option value="all" ${rpSel=='all'?'selected':''}>Todos (resumen)</option>${pf.map(p=>`<option value="${p.id}" ${rpSel==p.id?'selected':''}>${esc(p.nombre)}</option>`).join('')}</select><div class="dd"><button class="p" onclick="ddT(this)">⬇ Descargar ▾</button><div class="ddm"><button onclick="repProfe('pdf')">📄 PDF</button><button onclick="repProfe('xlsx')">📊 Excel</button><button onclick="repProfe('print')">🖨 Imprimir</button></div></div></div></div><div class="mu">Lista de fechas con horas asistidas (y AUS), actividades extra y total a pagar del mes elegido.</div>${obsProfeHtml()}`):'')
+ +card(`<b>Horas por día</b><div class="mu">Ej: 2 o 1,5. Vacío = no asistió. Escribí <b>AUS</b> si el profesor estuvo ausente: queda registrado pero no suma horas ni se paga. Con <b>✏️</b> al lado de cada casilla anotás la observación de <b>ese profesor ese día</b>: solo sale en su informe. Los días marcados como sin clase (⛔ zonda, feriado) no suman horas en la liquidación.</div><div class="w vs hp"><table><tr><th>Día</th><th>Fecha</th>${pf.map(p=>`<th>${esc(p.nombre)}</th>`).join('')}<th>Obs. general <span style="text-transform:none;font-size:11px">(no sale en informes)</span></th><th>Sin clase</th></tr>${rows}</table></div>`)
  +(dueno()?card(`<b>Actividades / horas extra</b><div class="g" style="margin-top:8px"><div><label>Profesor</label><select id="xp">${pf.map(p=>`<option value="${p.id}">${esc(p.nombre)}</option>`).join('')}</select></div><div><label>Cantidad (hs)</label><input id="xc" inputmode="decimal"></div><div><label>Valor (vacío = valor hora)</label><input id="xv" type="number"></div><div><label>Actividad</label><input id="xd"></div></div><div class="r"><button class="p" onclick="addExtra()">Agregar extra</button></div>
  <div class="w"><table><tr><th>Profesor</th><th>Actividad</th><th>Cant.</th><th>Total</th><th></th></tr>${ex.map(e=>`<tr><td>${esc(pn(e.profe))}</td><td>${esc(e.detalle)}</td><td>${e.cant}</td><td>${$$(e.cant*e.valor)}</td><td><button onclick="rm('extras','${e.id}')">🗑</button></td></tr>`).join('')}</table></div>`)
  +card(`<b>Liquidación del mes</b><div class="w" id="tot">${totals()}</div>`):'')},
@@ -1135,7 +1138,9 @@ body{margin:0;font:12px/1.45 Arial,Helvetica,sans-serif;color:#0d1b33;background
 .k b{display:block;margin-top:2px;font:700 20px/1.1 Oswald,Impact,'Arial Narrow',sans-serif;color:#0d1b33}
 h3{margin:20px 0 7px;font:500 13px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#1976f3;display:flex;align-items:center;gap:8px;page-break-after:avoid}
 h3:before{content:"";width:5px;height:15px;border-radius:2px;background:linear-gradient(180deg,#1976f3,#20c7e8)}
-table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid #c5daf3;border-radius:10px;overflow:hidden;font-size:11.5px}
+table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid #c5daf3;border-radius:10px;font-size:11.5px;table-layout:auto}
+thead{display:table-header-group}tfoot{display:table-row-group}
+td{vertical-align:top}td:first-child{white-space:nowrap}
 th{background:#1976f3;color:#fff;text-align:left;padding:7px 10px;font:500 10.5px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.09em;text-transform:uppercase}
 td{padding:6px 10px;border-bottom:1px solid #dbe6f3}
 tbody tr:nth-child(even) td{background:#f3f7fc}
@@ -1144,6 +1149,7 @@ tfoot td{background:#dcebfb;font-weight:700;border-bottom:0;border-top:2px solid
 .r{text-align:right}
 td.aus{color:#c62828;font-weight:700;background:#fde8e8!important;letter-spacing:.06em}
 .vac{text-align:center;color:#7a8aa3;padding:12px}
+.nt{border:1px solid #c5daf3;border-left:4px solid #2388ff;border-radius:10px;padding:10px 14px;background:#f3f7fc;white-space:pre-wrap;font-size:12px;page-break-inside:avoid}
 .tt{margin-top:22px;background:linear-gradient(90deg,#1976f3,#20c7e8);color:#fff;border-radius:14px;padding:13px 22px;display:flex;justify-content:space-between;align-items:center;page-break-inside:avoid}
 .tt span{font:500 16px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.14em;text-transform:uppercase}
 .tt b{font:700 32px/1 Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.02em;text-shadow:1px 1px 0 rgba(0,0,0,.18)}
@@ -1155,6 +1161,7 @@ td.aus{color:#c62828;font-weight:700;background:#fde8e8!important;letter-spacing
 <div class="who"><div><small>${esc(D.who.l)}</small><b>${esc(D.who.v)}</b></div><div class="sd"><small>${esc(D.side.l)}</small><b>${esc(D.side.v)}</b></div></div>
 <div class="k">${D.kpis.map(k=>`<div><small>${esc(k[0])}</small><b>${esc(fm(k[1],k[2]))}</b></div>`).join('')}</div>
 ${D.blocks.map(tb).join('')}
+${D.nota?`<h3>Observación personal</h3><div class="nt">${esc(D.nota)}</div>`:''}
 <div class="tt"><span>${esc(D.total[0])}</span><b>${$$(D.total[1])}</b></div>
 ${D.sign?`<div class="sg">${D.sign.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`:''}
 <div class="ft">ORQUERA PARKOUR KINECT · Informe de ${esc(D.mes)} · Documento generado el ${fd(hoy)}</div>
@@ -1187,7 +1194,7 @@ async function repFormal(D,f){
   grad(0,40,W,2.6);
   // Profesor
   doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(GR[0],GR[1],GR[2]);doc.text(D.who.l.toUpperCase(),M,53);doc.text(D.side.l.toUpperCase(),W-M,53,{align:'right'});
-  doc.setFont('helvetica','bold');doc.setFontSize(17);doc.setTextColor(NV[0],NV[1],NV[2]);doc.text(D.who.v.toUpperCase(),M,61);
+  doc.setFont('helvetica','bold');let nz=17;doc.setFontSize(nz);while(doc.getTextWidth(D.who.v.toUpperCase())>W-2*M-62&&nz>10){nz-=.5;doc.setFontSize(nz)}doc.setTextColor(NV[0],NV[1],NV[2]);doc.text(D.who.v.toUpperCase(),M,61);
   doc.setFontSize(14);doc.setTextColor(BL[0],BL[1],BL[2]);doc.text(D.side.v,W-M,61,{align:'right'});
   doc.setDrawColor(CY[0],CY[1],CY[2]);doc.setLineWidth(.6);doc.line(M,65,W-M,65);
   // Indicadores
@@ -1198,21 +1205,27 @@ async function repFormal(D,f){
   // Tablas
   let y=98;
   D.blocks.forEach(B=>{
-   if(y>252){doc.addPage();y=18}
+   if(y>248){doc.addPage();y=22}
    doc.setFillColor(BL[0],BL[1],BL[2]);doc.rect(M,y-4,1.6,5.6,'F');
    doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(BL[0],BL[1],BL[2]);doc.text(B.h.toUpperCase(),M+4,y);
    const mn=B.money||[],num=B.head.map((h,i)=>mn.includes(i)||[...B.rows,B.foot||[]].some(r=>typeof r[i]=='number')),cs={};num.forEach((n,i)=>{if(n)cs[i]={halign:'right'}});
+   if(B.head[0]=='Fecha'){cs[0]={cellWidth:34};cs[1]={cellWidth:20,halign:'right'};if(B.head.length>2)cs[2]={cellWidth:'auto'}}
    doc.autoTable({head:[B.head],
     body:B.rows.length?B.rows.map(r=>r.map((x,i)=>fm(x,mn.includes(i)))):[[{content:B.vacio||'Sin registros',colSpan:B.head.length,styles:{halign:'center',textColor:[122,138,163]}}]],
     foot:B.foot?[B.foot.map((x,i)=>fm(x,mn.includes(i)))]:undefined,showFoot:'lastPage',
-    startY:y+3,margin:{left:M,right:M},theme:'plain',
-    styles:{fontSize:8.8,cellPadding:2.3,textColor:NV,lineColor:[219,230,243],lineWidth:{bottom:.2}},
+    startY:y+3,margin:{left:M,right:M,top:16,bottom:18},rowPageBreak:'avoid',theme:'plain',
+    styles:{fontSize:8.8,cellPadding:2.3,textColor:NV,lineColor:[219,230,243],lineWidth:{bottom:.2},overflow:'linebreak',valign:'top'},
     headStyles:{fillColor:BL,textColor:255,fontStyle:'bold',lineWidth:0},
     alternateRowStyles:{fillColor:[243,247,252]},
     footStyles:{fillColor:[220,235,251],textColor:NV,fontStyle:'bold',lineWidth:0},
     columnStyles:cs,
     didParseCell:d=>{if(d.section=='body'&&d.cell.raw==='AUS'){d.cell.styles.textColor=[198,40,40];d.cell.styles.fontStyle='bold';d.cell.styles.fillColor=[253,232,232]}}});
    y=doc.lastAutoTable.finalY+10});
+  // Observación personal (solo informe individual)
+  if(D.nota){const ln=doc.splitTextToSize(D.nota,W-2*M-10),bh=ln.length*4.2+7;if(y+bh>262){doc.addPage();y=18}
+   doc.setFillColor(BL[0],BL[1],BL[2]);doc.rect(M,y-4,1.6,5.6,'F');doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(BL[0],BL[1],BL[2]);doc.text('OBSERVACIÓN PERSONAL',M+4,y);
+   y+=3;doc.setFillColor(243,247,252);doc.setDrawColor(197,218,243);doc.setLineWidth(.3);doc.roundedRect(M,y,W-2*M,bh,2,2,'FD');doc.setFillColor(BL[0],BL[1],BL[2]);doc.rect(M,y,1.4,bh,'F');
+   doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(NV[0],NV[1],NV[2]);doc.text(ln,M+5,y+6);y+=bh+10}
   // Total
   if(y>228){doc.addPage();y=18}
   grad(M,y,W-2*M,18);
@@ -1220,7 +1233,7 @@ async function repFormal(D,f){
   doc.setFontSize(21);doc.text($$(D.total[1]),W-M-6,y+12,{align:'right'});
   y+=18;
   // Firmas
-  if(D.sign){y+=32;if(y>278){doc.addPage();y=40}
+  if(D.sign){y+=32;if(y>272){doc.addPage();y=40}
    doc.setDrawColor(NV[0],NV[1],NV[2]);doc.setLineWidth(.4);doc.line(M+4,y,M+80,y);doc.line(W-M-80,y,W-M-4,y);
    doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(GR[0],GR[1],GR[2]);doc.text(D.sign[0].toUpperCase(),M+42,y+4.5,{align:'center'});doc.text(D.sign[1].toUpperCase(),W-M-42,y+4.5,{align:'center'})}
   // Pie en cada página
@@ -1235,7 +1248,7 @@ function repProfe(f){
  if(!dueno())return alert('Solo el dueño puede generar este informe.');
  const DN=['DOM','LUN','MAR','MIÉ','JUE','VIE','SÁB'],mt=mesTxt(mes),sel=($('#rpSel')||{}).value||rpSel;rpSel=sel;
  const dias=Object.entries(C.horas).filter(([x])=>x.startsWith(mes)&&!scDe(x)).sort((a,b)=>a[0].localeCompare(b[0]));
- const fila=p=>{const hs=dias.filter(([x,o])=>(o.h||{})[p.id]!=null&&((o.h||{})[p.id]==='AUS'||hv((o.h||{})[p.id])>0)).map(([x,o])=>{const v=o.h[p.id],dt=new Date(x+'T12:00');return [DN[dt.getDay()]+' '+fd(x),v==='AUS'?'AUS':v,o.obs||'']});
+ const fila=p=>{const hs=dias.filter(([x,o])=>{const v=(o.h||{})[p.id];return (v!=null&&(v==='AUS'||hv(v)>0))||!!(o.op||{})[p.id]}).map(([x,o])=>{const v=(o.h||{})[p.id],dt=new Date(x+'T12:00');return [DN[dt.getDay()]+' '+fd(x),v==='AUS'?'AUS':(v==null?'':v),(o.op||{})[p.id]||'']});
   const h=hrs(p.id),au=ausN(p.id),t=h*(p.valor||0),ex=L('extras').filter(e=>e.profe==p.id&&e.mes==mes),xt=ex.reduce((s,e)=>s+e.cant*e.valor,0);return {p,hs,h,au,t,ex,xt}};
  const go=(R,D)=>f=='xlsx'?repOut(R,f):repFormal(D,f),hf=h=>String(h).replace('.',',');
  if(sel=='all'){
@@ -1248,14 +1261,39 @@ function repProfe(f){
     blocks:[B],total:['Total a pagar',T],sign:null});
  }
  const p=C.profes[sel];if(!p)return alert('Elegí un profesor.');
- const r=fila(p),B1={h:'Horas asistidas por fecha',head:['Fecha','Horas','Observaciones'],rows:r.hs,foot:['TOTAL HORAS',r.h,''],vacio:'Sin horas registradas en este mes'},
+ const tx=$('#obsP');if(tx&&tx.value.trim()!==obsP(p.id,mes))setObsP(p.id,tx.value);
+ const nota=obsP(p.id,mes),B3=nota?[{h:'Observación personal',head:['Observación'],rows:[[nota]]}]:[];
+ const r=fila(p),B1={h:'Horas asistidas por fecha',head:['Fecha','Horas','Observación'],rows:r.hs,foot:['TOTAL HORAS',r.h,''],vacio:'Sin horas registradas en este mes'},
   B2={h:'Actividades extra',head:['Actividad','Cantidad','Valor','Total'],rows:r.ex.map(e=>[e.detalle||'(sin detalle)',e.cant,e.valor,e.cant*e.valor]),foot:['TOTAL EXTRAS','','',r.xt],money:[2,3],vacio:'Sin actividades extra en este mes'};
  go({t:'Informe de horas · '+p.nombre+' · '+mt,n:'profesor_'+norm(p.nombre).replace(/\s+/g,'_')+'_'+mes,
-  kv:[['Profesor',p.nombre],['Mes',mt],['Horas asistidas',hf(r.h)],['Días de ausencia (AUS)',r.au],['Valor por hora',p.valor||0,true],['Total por horas',r.t,true],['Total actividades extra',r.xt,true],['TOTAL A PAGAR',r.t+r.xt,true]],blocks:[B1,B2]},
+  kv:[['Profesor',p.nombre],['Mes',mt],['Horas asistidas',hf(r.h)],['Días de ausencia (AUS)',r.au],['Valor por hora',p.valor||0,true],['Total por horas',r.t,true],['Total actividades extra',r.xt,true],['TOTAL A PAGAR',r.t+r.xt,true]],blocks:[B1,B2,...B3]},
   {t:'Informe de horas y liquidación',mes:mt,n:'profesor_'+norm(p.nombre).replace(/\s+/g,'_')+'_'+mes,who:{l:'Profesor',v:p.nombre},side:{l:'Valor por hora',v:$$(p.valor||0)},
    kpis:[['Horas asistidas',hf(r.h)],['Ausencias (AUS)',r.au],['Total por horas',r.t,true],['Actividades extra',r.xt,true]],
-   blocks:[B1,B2],total:['Total a pagar',r.t+r.xt],sign:['Firma del profesor','Firma de la dirección']});
+   blocks:[B1,B2],nota,total:['Total a pagar',r.t+r.xt],sign:['Firma del profesor','Firma de la dirección']});
 }
+
+/* ---- Observación personal por profesor y por mes (solo aparece en su propio informe) ---- */
+const obsP=(id,m)=>((C.profes[id]||{}).obsMes||{})[m]||'';
+function obsProfeHtml(){const p=C.profes[rpSel];
+ if(!p)return `<div class="mu" style="margin-top:8px">📝 Elegí un profesor en la lista para escribir su observación personal del mes. Solo sale en el informe de ese profesor.</div>`;
+ return `<div class="nt-p"><label>📝 Observación personal para <b>${esc(p.nombre)}</b> · ${esc(mesTxt(mes))} <span class="mu">(solo sale en su informe, no en el de otros ni en el resumen)</span></label><textarea id="obsP" placeholder="Ej: Muy buen compromiso con los grupos este mes…" onchange="setObsP('${p.id}',this.value)">${esc(obsP(p.id,mes))}</textarea></div>`}
+async function setObsP(id,v){if(!dueno())return alert('Solo el dueño puede escribir observaciones de profesores.');const p=C.profes[id];if(!p)return;
+ const o={...(p.obsMes||{})},t=String(v||'').trim();if(t)o[mes]=t;else delete o[mes];const d={...p,obsMes:o};C.profes[id]=d;
+ try{await window.FB.setDoc(window.FB.doc(window.FB.db,P.profes,String(id)),d)}catch(e){err(e)}}
+window.setObsP=setObsP;
+let OD=null;
+function obsDia(f,id){if(!dueno())return alert('Solo el dueño puede cargar observaciones de profesores.');OD={f,id};const cur=((C.horas[f]||{}).op||{})[id]||'',dt=new Date(f+'T12:00');
+ let o=$('#odov');if(!o){o=document.createElement('div');o.id='odov';o.className='ov';o.onclick=e=>{if(e.target===o)obsCerrar()};document.body.appendChild(o)}
+ o.innerHTML=`<div class="mod" style="max-width:420px;border-left-color:#ffd400"><div class="top"><div><b>✏️ ${esc(pn(id))}</b><div class="mu" style="font-size:12px">${['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][dt.getDay()]} ${fd(f)} · solo sale en el informe de este profesor</div></div><button onclick="obsCerrar()">✖</button></div>
+ <textarea id="od_t" style="margin-top:10px;min-height:110px" placeholder="Ej: Faltó por enfermedad, avisó con anticipación…">${esc(cur)}</textarea>
+ <div class="r"><button class="p" onclick="obsGuardar()">Guardar</button>${cur?`<button onclick="obsGuardar(true)">🗑 Borrar</button>`:''}<button onclick="obsCerrar()" style="margin-left:auto">Cancelar</button></div></div>`;
+ document.body.style.overflow='hidden';setTimeout(()=>{const t=$('#od_t');if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}},30)}
+function obsCerrar(){const o=$('#odov');if(o)o.remove();OD=null;document.body.style.overflow=''}
+async function obsGuardar(borrar){if(!OD)return;const {f,id}=OD,t=borrar?'':($('#od_t').value||'').trim(),o=C.horas[f]||{},op={...(o.op||{})};
+ if(t)op[id]=t;else delete op[id];obsCerrar();await put('horas',f,{...o,op})}
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('#odov'))obsCerrar()});
+window.obsCerrar=obsCerrar;window.obsGuardar=obsGuardar;
+window.obsDia=obsDia;
 
 /* ---- Eliminar un pago acreditado por error (Caja) ---- */
 async function delAcre(id){
@@ -1322,36 +1360,4 @@ V.colonia=function(){
  const q=Math.max(0,(CUPO.total||0)-(CUPO.usados||0)),act=cActivas();
  const cup=card(`<b>Cupos de la colonia</b><div class="k" style="margin-top:8px"><div>Cupo total<b>${CUPO.total}</b></div><div>Ocupados<b>${CUPO.usados}</b></div><div>Disponibles<b class="${q?'ok':'bad'}">${q}</b></div><div>Inscripciones activas<b>${act}</b><span class="mu">sin contar canceladas</span></div></div>
  <div class="mu" style="margin:8px 0">Cuando los ocupados llegan al cupo total, el formulario de la web se cierra solo y aparece el botón “Consultar cupo”. Si cancelás una inscripción, tocá <b>Recalcular</b> para liberar ese lugar.</div>
- ${puede()?`<div class="r" style="align-items:flex-end"><div><label>Cupo total</label><input id="cpt" type="number" min="0" value="${CUPO.total}" style="width:110px"></div><div><label>Ocupados</label><input id="cpu" type="number" min="0" value="${CUPO.usados}" style="width:110px"></div><button class="p" onclick="cCupoSet($('#cpu').value,$('#cpt').value)">Guardar</button><button onclick="cCupoSet(cActivas(),$('#cpt').value)">↻ Recalcular (${act} activas)</button></div>`:''}`);
- return err+kp+cup+card(filt+`<div id="ctab">${cTabla(rows)}</div>`)};
-function cTabla(rows){rows=rows||cLista();if(!rows.length)return `<div class="mu" style="padding:8px 0">${L('colonia').length?'No hay inscripciones con este filtro.':'Todavía no llegó ninguna inscripción.'}</div>`;
- return `<div class="w vs"><table class="pt"><tr><th>Fecha</th><th>Niño/a</th><th>Edad</th><th>CUIL</th><th>Padre</th><th>Teléfonos</th><th>Obra social</th><th>Estado</th><th class="ac">Acciones</th></tr>${rows.map(x=>`<tr${(x.estado||'nueva')=='nueva'?' class="rowed"':''}><td>${fh(x.creado)}</td><td><b class="lk" onclick="cAbrir('${x.id}')">${esc(x.nombre)}</b></td><td>${edad(x.nac)}</td><td>${esc(x.cuil)}</td><td>${esc(x.padreNombre||'—')}${x.padreDni?`<div class="mu" style="font-size:12px">DNI ${esc(x.padreDni)}</div>`:''}</td><td>${esc(cTel(x))}</td><td>${esc(x.os)}</td>
- <td><select onchange="cEstado('${x.id}',this.value)">${CEST.map(([k,l])=>`<option value="${k}" ${(x.estado||'nueva')==k?'selected':''}>${l}</option>`).join('')}</select></td>
- <td class="ac"><div class="ab"><button title="Ver datos y DNI" onclick="cAbrir('${x.id}')">👁</button>${cWa(x)}${dueno()?`<button title="Eliminar" onclick="cDel('${x.id}')">🗑</button>`:''}</div></td></tr>`).join('')}</table></div><div class="mu" style="margin-top:6px">${rows.length} de ${L('colonia').length} inscripciones</div>`}
-function cRef2(){const e=$('#ctab');if(e)e.innerHTML=cTabla()}
-function cAbrir(id){const x=C.colonia[id];if(!x)return;cVer=id;
- let o=$('#colov');if(!o){o=document.createElement('div');o.id='colov';o.className='ov';o.onclick=e=>{if(e.target===o)cCerrar()};document.body.appendChild(o)}
- const f=(l,v)=>`<div><label>${l}</label><div style="font-size:15px;font-weight:600;word-break:break-word">${esc(v||'—')}</div></div>`;
- const img=(src,l)=>src?`<figure style="margin:0;flex:1 1 260px"><label>${l}</label><a href="${src}" download="${esc((x.nombre||'dni').replace(/[^\wÁÉÍÓÚÑáéíóúñ]+/g,'_'))}_${l.replace(/\s+/g,'_')}.jpg" title="Descargar foto"><img src="${src}" alt="${l}" style="width:100%;border-radius:10px;border:1px solid var(--bd);background:#000"></a><small class="mu">Tocá la foto para descargarla</small></figure>`:`<div class="mu">Sin foto de ${l}</div>`;
- o.innerHTML=`<div class="mod"><div class="top"><div><b>${esc(x.nombre)}</b><div class="mu">Inscripción del ${fh(x.creado)} · Colonia de Parkour Verano 2027</div></div><button onclick="cCerrar()">✖</button></div>
- <div class="g" style="margin:12px 0;gap:14px">${f('Fecha de nacimiento',fd(x.nac)+(x.nac?' ('+edad(x.nac)+' años)':''))}${f('CUIL',x.cuil)}${f('Domicilio',x.dom)}${f('Apellido y nombre del padre',x.padreNombre)}${f('DNI del padre',x.padreDni)}${f('Teléfono padre',x.telPadre)}${f('Teléfono madre / familiar',x.telMadre)}${f('Obra social',x.os)}${f('Aceptó términos',x.acepta?'Sí':'No')}</div>
- <div class="r" style="gap:14px;align-items:flex-start">${img(x.dniFrente,'DNI frente')}${img(x.dniDorso,'DNI dorso')}</div>
- <div style="margin-top:12px"><label>Estado</label><select onchange="cEstado('${x.id}',this.value)">${CEST.map(([k,l])=>`<option value="${k}" ${(x.estado||'nueva')==k?'selected':''}>${l}</option>`).join('')}</select>${x.por?` <span class="mu">· último cambio: ${esc(x.por)}</span>`:''}</div>
- <div style="margin-top:10px"><label>Nota interna (seña, observaciones…)</label><textarea onchange="cNota('${x.id}',this.value)">${esc(x.nota||'')}</textarea></div>
- <div class="r" style="margin-top:12px">${cWa(x)}${dueno()?`<button onclick="cDel('${x.id}')" style="margin-left:auto">🗑 Eliminar inscripción</button>`:''}</div></div>`;
- document.body.style.overflow='hidden'}
-function cCerrar(){const o=$('#colov');if(o)o.remove();cVer=null;document.body.style.overflow=''}
-document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('#colov'))cCerrar()});
-window.cCupoSet=cCupoSet;window.cActivas=cActivas;window.cEstado=cEstado;window.cNota=cNota;window.cDel=cDel;window.cAbrir=cAbrir;window.cCerrar=cCerrar;window.cRef2=cRef2;
-
-window.mes = mes; window.fecha = fecha; window.q = q; window.tab = tab; window.edit = edit; window.rol = rol;
-window.render = render; window.salir = salir; window.login = login; window.setup = setup;
-window.saveAl = saveAl; window.delAl = delAl; window.addPend = addPend; window.acre = acre; window.rech = rech; window.delPend = delPend;
-window.addEgr = addEgr; window.delEgr = delEgr; window.tgl = tgl; window.setH = setH; window.setObs = setObs; window.setVal = setVal;
-window.addProfe = addProfe; window.delProfe = delProfe; window.addExtra = addExtra; window.rm = rm;
-window.baja = baja; window.moverAl = moverAl; window.setCupo = setCupo;
-window.addUser = addUser; window.delUser = delUser; window.seedProfes = seedProfes; window.delRech = delRech; window.marcarSC = marcarSC; window.quitarSC = quitarSC; window.pedirSC = pedirSC; window.aplicarSC = aplicarSC; window.movMes = movMes; window.setAf = setAf; window.verAs = verAs; window.cerrarAs = cerrarAs; window.setAsd = setAsd; window.openEd = openEd; window.cerrarEd = cerrarEd; window.saveEd = saveEd; window.navEd = navEd; window.migParkour = migParkour; window.setPf = setPf; window.lista = lista; window.setD = setD; window.refDisc = refDisc; window.exp = exp; window.imp = imp;
-</script>
-
-</body>
-</html>
+ ${puede()?`<div class="r" style="align-items:flex-end"><div><label>Cupo total</label><input id="cpt" type="number" min="0" value="${CUPO.total}" style="width:110px"></div><div><label>Ocupados</label><input id="cpu" type="number" min="0" value="${CUPO.usados}" style="width:110px"></div><button class="p" onclick="cCupoSet($('#cpu').value,$('#cpt').
